@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Election Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            padding: 20px;
+        }
+        .form-box {
+            max-width: 500px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        h2 { text-align: center; }
+        select, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 6px; border: 1px solid #aaa; }
+        .candidate-list { margin-top: 15px; }
+        .candidate-item { padding: 8px; background: #f7f7f7; margin-bottom: 8px; border-radius: 6px; }
+        button { background-color: #009a4e; color: white; font-size: 16px; cursor: pointer; }
+        button:hover { background-color: #007533; }
+        #statusMsg { text-align: center; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="form-box">
+    <h2>Election Prediction</h2>
+
+    <!-- Ward selection -->
+    <label for="wardSelect">Select Ward</label>
+    <select id="wardSelect">
+        <option value="">Choose Ward</option>
+        <option value="Ward 1">Ward 1</option>
+        <option value="Ward 2">Ward 2</option>
+        <option value="Ward 3">Ward 3</option>
+    </select>
+
+    <!-- Candidate radio buttons -->
+    <div id="candidateArea" class="candidate-list"></div>
+
+    <button id="submitBtn">Submit Prediction</button>
+    <p id="statusMsg"></p>
+</div>
+
+<script>
+const wardCandidates = {
+    "Ward 1": ["Rahim","Prakash","Anjali"],
+    "Ward 2": ["Suhail","Meera","John"],
+    "Ward 3": ["Ravi","Aswathi","Nisha"]
+};
+
+const wardSelect = document.getElementById("wardSelect");
+const candidateArea = document.getElementById("candidateArea");
+
+wardSelect.addEventListener("change", () => {
+    candidateArea.innerHTML = "";
+    const ward = wardSelect.value;
+    if (!ward) return;
+
+    wardCandidates[ward].forEach(candidate => {
+        const div = document.createElement("div");
+        div.className = "candidate-item";
+        div.innerHTML = `<label><input type="radio" name="selectedCandidate" value="${candidate}"> ${candidate}</label>`;
+        candidateArea.appendChild(div);
+    });
+});
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+    const ward = wardSelect.value;
+    const selected = document.querySelector("input[name='selectedCandidate']:checked");
+
+    if (!ward) { alert("Please choose a ward."); return; }
+    if (!selected) { alert("Please choose a candidate."); return; }
+
+    const formData = { ward: ward, candidate: selected.value };
+
+   fetch("https://script.google.com/macros/s/AKfycbwv4ILMhgAtK5wslVhzCIohZ74tNobxV8PgXcg7P8_CdYgOu5GVM1qcKk73VV7I0q8sfw/exec", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ward: ward, candidate: selected.value })
+})
+
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success") {
+            document.getElementById("statusMsg").innerText = "Prediction submitted!";
+            wardSelect.value = "";
+            candidateArea.innerHTML = "";
+        } else {
+            document.getElementById("statusMsg").innerText = "Error: " + (data.message || "Unknown");
+        }
+    })
+    .catch(err => {
+        document.getElementById("statusMsg").innerText = "Error submitting. Check Apps Script URL.";
+        console.error(err);
+    });
+});
+</script>
+
+</body>
+</html>
